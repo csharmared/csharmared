@@ -2,7 +2,7 @@ name: Update Spotify now playing
 
 on:
   schedule:
-    - cron: "*/2 * * * *"
+    - cron: "* * * * *"
   workflow_dispatch:
 
 permissions:

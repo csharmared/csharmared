@@ -63,9 +63,10 @@
         <code>https://csharmared.github.io/csharmared/spotify-owner.html</code><br />
         2. Login below → copy Refresh Token<br />
         3. GitHub repo → Settings → Secrets → Actions → add:<br />
-        <code>SPOTIFY_CLIENT_ID</code> = your Client ID<br />
-        <code>SPOTIFY_REFRESH_TOKEN</code> = the refresh token<br />
-        4. Run workflow <code>Update Spotify now playing</code> (or wait for schedule)
+        <code>SPOTIFY_CLIENT_ID</code> + <code>SPOTIFY_REFRESH_TOKEN</code><br />
+        4. For <strong>dynamic / near-instant</strong> phone → site updates, deploy the free Cloudflare Worker:<br />
+        <a href="https://github.com/csharmared/csharmared/blob/main/workers/spotify-radio/README.md" target="_blank" rel="noopener">workers/spotify-radio/README.md</a>
+        then set <code>SPOTIFY_LIVE_URL</code> in <code>spotify-config.js</code>.
       </div>
 
       <div class="row">

@@ -141,11 +141,10 @@
     </header>
 
     <main>
-      <div class="notice">
+      <div class="notice" id="modeNotice">
         <strong>No visitor login.</strong>
-        This booth follows the DJ’s Spotify profile. Play on your phone in Spotify and this page updates.
-        Visitors hear the same track through Spotify’s official embed (press play below).
-        True one-stream “broadcast” of Premium audio isn’t allowed by Spotify — embed + Now Playing is the supported radio pattern.
+        This booth follows the DJ’s Spotify. Play on your phone and the track board updates.
+        Visitors press play on the Spotify embed below to listen.
       </div>
 
       <section class="now">
@@ -201,6 +200,15 @@
 
       els.djName.textContent = dj;
       let lastTrackId = null;
+      const liveUrl = (window.SPOTIFY_LIVE_URL || "").trim().replace(/\/$/, "");
+      const modeNotice = document.getElementById("modeNotice");
+      if (liveUrl) {
+        modeNotice.innerHTML = `<strong>LIVE mode.</strong> Polling DJ Spotify every few seconds. Change songs on your phone and this page should follow quickly.`;
+      } else {
+        modeNotice.innerHTML = `<strong>Delayed mode (~1–2 min).</strong> GitHub Actions sync is slow for song changes.
+          For dynamic updates, deploy the free Cloudflare Worker in <code>workers/spotify-radio/</code> and set <code>SPOTIFY_LIVE_URL</code>.
+          <a href="https://github.com/csharmared/csharmared/blob/main/workers/spotify-radio/README.md" target="_blank" rel="noopener">Setup guide</a>`;
+      }
 
       function setEmbed(url) {
         if (els.embed.src !== url) els.embed.src = url;
@@ -208,13 +216,14 @@
 
       function render(data) {
         const track = data?.track;
+        const mode = data?.live || liveUrl ? "LIVE" : "DELAYED";
         if (!track?.id) {
           els.livePill.textContent = "OFF AIR";
           els.livePill.classList.add("off");
           els.trackTitle.textContent = "Nothing on air yet";
           els.trackArtist.textContent = data?.message || "Play something on the DJ Spotify app";
           els.status.textContent = data?.fetched_at
-            ? `Last check: ${new Date(data.fetched_at).toLocaleString()}`
+            ? `${mode} · last check ${new Date(data.fetched_at).toLocaleTimeString()}`
             : "Waiting for now-playing feed";
           setEmbed(fallbackEmbed);
           els.openSpotify.href = playlistId
@@ -230,7 +239,7 @@
         els.trackArtist.textContent = artists;
         if (track.image) els.cover.src = track.image;
         els.openSpotify.href = track.external_url || `https://open.spotify.com/track/${track.id}`;
-        els.status.textContent = `Synced from DJ Spotify · updated ${new Date(data.fetched_at).toLocaleTimeString()}`;
+        els.status.textContent = `${mode} · synced ${new Date(data.fetched_at).toLocaleTimeString()}`;
 
         if (track.id !== lastTrackId) {
           lastTrackId = track.id;
@@ -238,9 +247,8 @@
         }
       }
 
-      // Prefer raw GitHub so radio updates immediately when the Actions bot
-      // commits (GITHUB_TOKEN pushes do not redeploy GitHub Pages).
       const FEEDS = [
+        ...(liveUrl ? [liveUrl] : []),
         `https://raw.githubusercontent.com/csharmared/csharmared/main/games/now-playing.json`,
         `./now-playing.json`,
       ];
@@ -249,9 +257,14 @@
         let lastErr = null;
         for (const base of FEEDS) {
           try {
-            const res = await fetch(`${base}?ts=${Date.now()}`, { cache: "no-store" });
+            const res = await fetch(`${base}${base.includes("?") ? "&" : "?"}ts=${Date.now()}`, {
+              cache: "no-store",
+              headers: { "Cache-Control": "no-cache" },
+            });
             if (!res.ok) throw new Error(`Feed HTTP ${res.status}`);
-            render(await res.json());
+            const data = await res.json();
+            if (liveUrl && base.startsWith(liveUrl)) data.live = true;
+            render(data);
             return;
           } catch (err) {
             lastErr = err;
@@ -262,7 +275,7 @@
       }
 
       refresh();
-      setInterval(refresh, 15000);
+      setInterval(refresh, liveUrl ? 5000 : 15000);
     })();
   </script>
 </body>
