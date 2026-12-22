@@ -238,19 +238,31 @@
         }
       }
 
+      // Prefer raw GitHub so radio updates immediately when the Actions bot
+      // commits (GITHUB_TOKEN pushes do not redeploy GitHub Pages).
+      const FEEDS = [
+        `https://raw.githubusercontent.com/csharmared/csharmared/main/games/now-playing.json`,
+        `./now-playing.json`,
+      ];
+
       async function refresh() {
-        try {
-          const res = await fetch(`./now-playing.json?ts=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`Feed HTTP ${res.status}`);
-          render(await res.json());
-        } catch (err) {
-          els.status.textContent = `Feed error: ${err.message}`;
-          setEmbed(fallbackEmbed);
+        let lastErr = null;
+        for (const base of FEEDS) {
+          try {
+            const res = await fetch(`${base}?ts=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) throw new Error(`Feed HTTP ${res.status}`);
+            render(await res.json());
+            return;
+          } catch (err) {
+            lastErr = err;
+          }
         }
+        els.status.textContent = `Feed error: ${lastErr?.message || "unavailable"}`;
+        setEmbed(fallbackEmbed);
       }
 
       refresh();
-      setInterval(refresh, 20000);
+      setInterval(refresh, 15000);
     })();
   </script>
 </body>
