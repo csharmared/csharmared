@@ -1,0 +1,104 @@
+name: Update Spotify now playing
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch now playing
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SPOTIFY_CLIENT_ID:-}" ] || [ -z "${SPOTIFY_REFRESH_TOKEN:-}" ]; then
+            echo "Missing SPOTIFY_CLIENT_ID or SPOTIFY_REFRESH_TOKEN secrets"
+            cat > games/now-playing.json <<'EOF'
+          {
+            "is_playing": false,
+            "progress_ms": 0,
+            "fetched_at": null,
+            "track": null,
+            "message": "Add GitHub secrets SPOTIFY_CLIENT_ID and SPOTIFY_REFRESH_TOKEN, then re-run this workflow."
+          }
+          EOF
+            exit 0
+          fi
+
+          TOKEN_JSON=$(curl -sS -X POST "https://accounts.spotify.com/api/token" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            -d "grant_type=refresh_token&refresh_token=${SPOTIFY_REFRESH_TOKEN}&client_id=${SPOTIFY_CLIENT_ID}")
+
+          ACCESS_TOKEN=$(python3 - <<'PY' "$TOKEN_JSON"
+          import json,sys
+          data=json.loads(sys.argv[1])
+          if "access_token" not in data:
+            raise SystemExit("token refresh failed: " + sys.argv[1][:300])
+          print(data["access_token"])
+          PY
+          )
+
+          curl -sS -o /tmp/np.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            "https://api.spotify.com/v1/me/player/currently-playing" > /tmp/np.code
+
+          CODE=$(cat /tmp/np.code)
+          python3 - <<'PY'
+          import json, datetime
+          from pathlib import Path
+          code = Path("/tmp/np.code").read_text().strip()
+          out = {
+            "is_playing": False,
+            "progress_ms": 0,
+            "fetched_at": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+            "track": None,
+            "message": None,
+          }
+          if code == "204":
+            out["message"] = "DJ is idle — nothing currently playing on Spotify."
+          elif code.startswith("2"):
+            raw = json.loads(Path("/tmp/np.json").read_text() or "{}")
+            item = raw.get("item") or {}
+            artists = [a.get("name") for a in (item.get("artists") or [])]
+            images = (item.get("album") or {}).get("images") or []
+            out.update({
+              "is_playing": bool(raw.get("is_playing")),
+              "progress_ms": raw.get("progress_ms") or 0,
+              "track": {
+                "id": item.get("id"),
+                "name": item.get("name"),
+                "artists": artists,
+                "image": images[0]["url"] if images else None,
+                "external_url": (item.get("external_urls") or {}).get("spotify"),
+                "uri": item.get("uri"),
+              } if item.get("id") else None,
+              "message": None if item.get("id") else "No track metadata returned.",
+            })
+          else:
+            body = Path("/tmp/np.json").read_text()[:300]
+            out["message"] = f"Spotify API error {code}: {body}"
+          Path("games/now-playing.json").write_text(json.dumps(out, indent=2) + "\n")
+          print(json.dumps(out, indent=2))
+          PY
+
+      - name: Commit now playing
+        run: |
+          git config user.name "spotify-radio-bot"
+          git config user.email "spotify-radio-bot@users.noreply.github.com"
+          git add games/now-playing.json
+          if git diff --staged --quiet; then
+            echo "No changes"
+          else
+            git commit -m "chore: update Spotify now playing"
+            git push
+          fi

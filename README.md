@@ -36,7 +36,7 @@
   </a>
   &nbsp;
   <a href="https://csharmared.github.io/csharmared/spotify.html">
-    <img src="https://img.shields.io/badge/🎧_Spotify_Arcade-Login_&_Play-1DB954?style=for-the-badge&labelColor=0B0F14" alt="Spotify Arcade" />
+    <img src="https://img.shields.io/badge/📻_Arcade_Radio-On_Air-1DB954?style=for-the-badge&labelColor=0B0F14" alt="Arcade Radio" />
   </a>
 </p>
 
@@ -45,7 +45,7 @@
 | 🦕 | **[Dino Run](https://csharmared.github.io/csharmared/dino.html)** | Jump spikes · beat your HI score |
 | 🖱️ | **[Packet Clicker](https://csharmared.github.io/csharmared/clicker.html)** | Click packets · buy routers · scale out |
 | 🎵 | **[Arcade BGM Booth](https://csharmared.github.io/csharmared/music.html)** | Neon / Boss / Lobby chiptune themes |
-| 🎧 | **[Spotify Arcade](https://csharmared.github.io/csharmared/spotify.html)** | Visitors login with their own Spotify and play |
+| 📻 | **[Arcade Radio](https://csharmared.github.io/csharmared/spotify.html)** | DJ Spotify now-playing + embed radio (no visitor login) |
 
 <p align="center">
   <a href="https://csharmared.github.io/csharmared/"><strong>↗ Open full Arcade Hub</strong></a>
@@ -64,9 +64,9 @@
 **Now spinning:** arcade chiptune boot sequence + Spotify Arcade
 
 [![Play Arcade BGM](https://img.shields.io/badge/▶_Play_Arcade_Soundtrack-FF2D95?style=for-the-badge&labelColor=0B0F14)](https://csharmared.github.io/csharmared/music.html)
-[![Spotify Arcade](https://img.shields.io/badge/🎧_Spotify_Arcade-1DB954?style=for-the-badge&logo=spotify&logoColor=white)](https://csharmared.github.io/csharmared/spotify.html)
+[![Arcade Radio](https://img.shields.io/badge/📻_Arcade_Radio-1DB954?style=for-the-badge&logo=spotify&logoColor=white)](https://csharmared.github.io/csharmared/spotify.html)
 
-`tracks: Neon Night · Boss Fight · Lobby Loop · Your Spotify`
+`tracks: Neon Night · Boss Fight · Lobby Loop · DJ Now Playing`
 
 <img src="https://media.giphy.com/media/l0HlNQ03J5JxX6lva/giphy.gif" width="280" alt="equalizer vibe" />
 

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DJ Booth · Owner · csharmared</title>
+  <script src="./spotify-config.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f14; --panel: #121821; --neon: #1db954; --accent: #00e5ff;
+      --text: #e6f0ff; --muted: #8b9bb4; --line: #243044;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: "JetBrains Mono", "Courier New", monospace;
+      background: radial-gradient(circle at 20% 20%, #123528 0%, transparent 40%), var(--bg);
+    }
+    .shell {
+      width: min(920px, 96vw); margin: 24px auto; background: var(--panel);
+      border: 2px solid var(--neon); border-radius: 14px; overflow: hidden;
+    }
+    header, footer, main { padding: 14px 16px; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
+    h1 { margin: 0; color: var(--neon); font-size: 1rem; letter-spacing: 0.08em; }
+    .sub { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
+    .card {
+      background: #0a0d12; border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.82rem; line-height: 1.45; color: var(--muted);
+    }
+    .card strong { color: var(--accent); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input, button, textarea, select {
+      font-family: inherit; border-radius: 8px; border: 1px solid var(--line);
+      background: #0a0d12; color: var(--text); padding: 10px 12px;
+    }
+    input { flex: 1; min-width: 160px; }
+    textarea { width: 100%; min-height: 72px; resize: vertical; }
+    button { cursor: pointer; }
+    button.primary { background: var(--neon); color: #04140a; border-color: var(--neon); font-weight: 700; }
+    .hidden { display: none !important; }
+    .track {
+      display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center;
+      background: #0a0d12; border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-top: 8px;
+    }
+    .track img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; }
+    .by { font-size: 0.72rem; color: var(--muted); }
+    a { color: var(--accent); }
+    code { color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>🎛️ DJ BOOTH (OWNER)</h1>
+      <div class="sub">Login once · control your phone/app · publish Now Playing to Arcade Radio</div>
+    </header>
+    <main>
+      <div class="card">
+        <strong>Setup (one time)</strong><br />
+        1. In Spotify Dashboard, also add Redirect URI:<br />
+        <code>https://csharmared.github.io/csharmared/spotify-owner.html</code><br />
+        2. Login below → copy Refresh Token<br />
+        3. GitHub repo → Settings → Secrets → Actions → add:<br />
+        <code>SPOTIFY_CLIENT_ID</code> = your Client ID<br />
+        <code>SPOTIFY_REFRESH_TOKEN</code> = the refresh token<br />
+        4. Run workflow <code>Update Spotify now playing</code> (or wait for schedule)
+      </div>
+
+      <div class="row">
+        <button class="primary" id="loginBtn" type="button">Login with Spotify (DJ)</button>
+        <button id="logoutBtn" type="button" class="hidden">Logout</button>
+        <a class="row" href="./spotify.html" style="align-items:center">← Arcade Radio</a>
+      </div>
+
+      <div id="tokenCard" class="card hidden">
+        <strong>Refresh token</strong> (paste into GitHub Actions secret <code>SPOTIFY_REFRESH_TOKEN</code>)
+        <textarea id="refreshOut" readonly></textarea>
+        <div class="row">
+          <button id="copyTokenBtn" type="button">Copy token</button>
+          <span id="userLabel"></span>
+        </div>
+      </div>
+
+      <div id="djPanel" class="hidden">
+        <div class="card">
+          <strong>Play on your devices</strong> (phone / desktop / this browser player)<br />
+          Search a track, pick a device, hit Play — it goes to your Spotify account.
+          <div class="row">
+            <select id="deviceSelect"><option value="">Loading devices…</option></select>
+            <button id="refreshDevicesBtn" type="button">Refresh devices</button>
+          </div>
+        </div>
+        <div class="row">
+          <input id="q" placeholder="Search any song…" />
+          <button class="primary" id="searchBtn" type="button">Search</button>
+        </div>
+        <div id="results"></div>
+        <div class="card" id="status">Ready</div>
+      </div>
+    </main>
+    <footer>Owner tools only · keep refresh token private (GitHub secret, never commit it)</footer>
+  </div>
+
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+  <script>
+    (() => {
+      const REDIRECT_URI = `${location.origin}${location.pathname}`;
+      const SCOPES = [
+        "user-read-currently-playing",
+        "user-read-playback-state",
+        "user-modify-playback-state",
+        "user-read-email",
+        "user-read-private",
+        "streaming",
+      ].join(" ");
+      const TOKEN_KEY = "spotify_dj_tokens";
+      const VERIFIER_KEY = "spotify_dj_verifier";
+      const STATE_KEY = "spotify_dj_state";
+
+      const els = {
+        loginBtn: document.getElementById("loginBtn"),
+        logoutBtn: document.getElementById("logoutBtn"),
+        tokenCard: document.getElementById("tokenCard"),
+        refreshOut: document.getElementById("refreshOut"),
+        copyTokenBtn: document.getElementById("copyTokenBtn"),
+        userLabel: document.getElementById("userLabel"),
+        djPanel: document.getElementById("djPanel"),
+        deviceSelect: document.getElementById("deviceSelect"),
+        refreshDevicesBtn: document.getElementById("refreshDevicesBtn"),
+        q: document.getElementById("q"),
+        searchBtn: document.getElementById("searchBtn"),
+        results: document.getElementById("results"),
+        status: document.getElementById("status"),
+      };
+
+      let player = null;
+      let webDeviceId = null;
+
+      function clientId() {
+        return (window.SPOTIFY_CLIENT_ID || "").trim();
+      }
+
+      function randomString(n = 64) {
+        const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+        const v = crypto.getRandomValues(new Uint8Array(n));
+        return Array.from(v, (x) => c[x % c.length]).join("");
+      }
+
+      async function challenge(verifier) {
+        const dig = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+        const bytes = new Uint8Array(dig);
+        let s = "";
+        bytes.forEach((b) => (s += String.fromCharCode(b)));
+        return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function loadTokens() {
+        try { return JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); }
+        catch { return null; }
+      }
+
+      function saveTokens(json) {
+        const packed = {
+          access_token: json.access_token,
+          refresh_token: json.refresh_token || loadTokens()?.refresh_token || "",
+          expires_at: Date.now() + (json.expires_in || 3600) * 1000 - 30000,
+        };
+        localStorage.setItem(TOKEN_KEY, JSON.stringify(packed));
+        return packed;
+      }
+
+      async function getToken() {
+        let t = loadTokens();
+        if (!t?.access_token) return null;
+        if (Date.now() < t.expires_at) return t.access_token;
+        if (!t.refresh_token) return null;
+        const body = new URLSearchParams({
+          client_id: clientId(),
+          grant_type: "refresh_token",
+          refresh_token: t.refresh_token,
+        });
+        const res = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+        if (!res.ok) { localStorage.removeItem(TOKEN_KEY); return null; }
+        t = saveTokens(await res.json());
+        els.refreshOut.value = t.refresh_token || "";
+        return t.access_token;
+      }
+
+      async function api(path, options = {}) {
+        const token = await getToken();
+        if (!token) throw new Error("Not logged in");
+        const headers = { Authorization: `Bearer ${token}`, ...(options.headers || {}) };
+        if (options.body) headers["Content-Type"] = "application/json";
+        const res = await fetch(`https://api.spotify.com/v1${path}`, { ...options, headers });
+        if (res.status === 204) return null;
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : null;
+        if (!res.ok) throw new Error(data?.error?.message || res.statusText);
+        return data;
+      }
+
+      async function login() {
+        if (!clientId()) return alert("Missing Client ID in spotify-config.js");
+        const verifier = randomString();
+        const state = randomString(16);
+        localStorage.setItem(VERIFIER_KEY, verifier);
+        localStorage.setItem(STATE_KEY, state);
+        const params = new URLSearchParams({
+          client_id: clientId(),
+          response_type: "code",
+          redirect_uri: REDIRECT_URI,
+          scope: SCOPES,
+          code_challenge_method: "S256",
+          code_challenge: await challenge(verifier),
+          state,
+        });
+        location.href = `https://accounts.spotify.com/authorize?${params}`;
+      }
+
+      async function exchange(code) {
+        const body = new URLSearchParams({
+          client_id: clientId(),
+          grant_type: "authorization_code",
+          code,
+          redirect_uri: REDIRECT_URI,
+          code_verifier: localStorage.getItem(VERIFIER_KEY),
+        });
+        const res = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error_description || "Token exchange failed");
+        saveTokens(json);
+        localStorage.removeItem(VERIFIER_KEY);
+        localStorage.removeItem(STATE_KEY);
+        history.replaceState({}, "", REDIRECT_URI);
+      }
+
+      function setStatus(msg) { els.status.textContent = msg; }
+
+      async function loadDevices() {
+        const data = await api("/me/player/devices");
+        const devices = data?.devices || [];
+        if (webDeviceId && !devices.some((d) => d.id === webDeviceId)) {
+          devices.unshift({ id: webDeviceId, name: "Arcade Web Player", type: "Computer", is_active: false });
+        }
+        els.deviceSelect.innerHTML = devices.length
+          ? devices.map((d) => `<option value="${d.id}">${d.name} (${d.type})${d.is_active ? " · active" : ""}</option>`).join("")
+          : `<option value="">No devices — open Spotify on your phone</option>`;
+      }
+
+      function initWebPlayer(token) {
+        const start = () => {
+          player = new Spotify.Player({
+            name: "csharmared DJ Web Player",
+            getOAuthToken: async (cb) => cb((await getToken()) || token),
+            volume: 0.6,
+          });
+          player.addListener("ready", ({ device_id }) => {
+            webDeviceId = device_id;
+            setStatus(`Web player ready (${device_id.slice(0, 8)}…)`);
+            loadDevices().catch((e) => setStatus(e.message));
+          });
+          player.addListener("account_error", ({ message }) => setStatus(`${message} (Premium needed for web player)`));
+          player.connect();
+        };
+        if (window.Spotify) start();
+        else window.onSpotifyWebPlaybackSDKReady = start;
+      }
+
+      async function playUri(uri) {
+        const deviceId = els.deviceSelect.value;
+        if (!deviceId) {
+          setStatus("Open Spotify on your phone, then Refresh devices");
+          return;
+        }
+        await api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
+          method: "PUT",
+          body: JSON.stringify({ uris: [uri] }),
+        });
+        setStatus("Playing on your selected Spotify device (phone/app/web)");
+      }
+
+      async function search() {
+        const q = els.q.value.trim();
+        if (!q) return;
+        const params = new URLSearchParams({ q, type: "track", limit: "10", market: "from_token" });
+        const data = await api(`/search?${params}`);
+        const items = data.tracks?.items || [];
+        els.results.innerHTML = items.map((t) => {
+          const img = t.album?.images?.[2]?.url || "";
+          const artists = t.artists.map((a) => a.name).join(", ");
+          return `<div class="track">
+            <img src="${img}" alt="" />
+            <div><div>${t.name}</div><div class="by">${artists}</div></div>
+            <button class="primary" data-uri="${t.uri}" type="button">Play</button>
+          </div>`;
+        }).join("") || `<div class="card">No results</div>`;
+      }
+
+      async function boot() {
+        els.loginBtn.onclick = login;
+        els.logoutBtn.onclick = () => { localStorage.removeItem(TOKEN_KEY); location.href = REDIRECT_URI; };
+        els.copyTokenBtn.onclick = async () => {
+          await navigator.clipboard.writeText(els.refreshOut.value);
+          setStatus("Refresh token copied");
+        };
+        els.refreshDevicesBtn.onclick = () => loadDevices().catch((e) => setStatus(e.message));
+        els.searchBtn.onclick = () => search().catch((e) => setStatus(e.message));
+        els.q.addEventListener("keydown", (e) => { if (e.key === "Enter") search().catch((err) => setStatus(err.message)); });
+        els.results.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-uri]");
+          if (btn) playUri(btn.dataset.uri).catch((err) => setStatus(err.message));
+        });
+
+        const params = new URLSearchParams(location.search);
+        if (params.get("code")) {
+          if (params.get("state") !== localStorage.getItem(STATE_KEY)) {
+            setStatus("State mismatch — login again");
+            return;
+          }
+          try { await exchange(params.get("code")); }
+          catch (e) { setStatus(e.message); return; }
+        }
+
+        const token = await getToken();
+        const tokens = loadTokens();
+        if (!token) return;
+        els.logoutBtn.classList.remove("hidden");
+        els.tokenCard.classList.remove("hidden");
+        els.djPanel.classList.remove("hidden");
+        els.refreshOut.value = tokens?.refresh_token || "(re-login if empty — Spotify only returns refresh token on first consent)";
+        try {
+          const me = await api("/me");
+          els.userLabel.textContent = `Logged in as ${me.display_name || me.id}`;
+          initWebPlayer(token);
+          await loadDevices();
+        } catch (e) {
+          setStatus(e.message);
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

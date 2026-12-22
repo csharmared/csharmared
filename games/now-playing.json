@@ -1,0 +1,7 @@
+{
+  "is_playing": false,
+  "progress_ms": 0,
+  "fetched_at": null,
+  "track": null,
+  "message": "Waiting for DJ setup — connect Spotify owner auth and add the refresh token secret."
+}

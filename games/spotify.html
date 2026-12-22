@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spotify Arcade · csharmared</title>
+  <title>Arcade Radio · csharmared</title>
   <script src="./spotify-config.js"></script>
   <style>
     :root {
@@ -28,7 +28,7 @@
         var(--bg);
     }
     .shell {
-      width: min(920px, 96vw);
+      width: min(880px, 96vw);
       margin: 24px auto;
       background: var(--panel);
       border: 2px solid var(--neon);
@@ -36,35 +36,29 @@
       box-shadow: 0 0 0 4px #0b0f14, 0 0 28px rgba(29, 185, 84, 0.2);
       overflow: hidden;
     }
-    header {
+    header, footer {
+      padding: 14px 16px;
+      border-color: var(--line);
+    }
+    header { border-bottom: 1px solid var(--line); }
+    footer {
+      border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--line);
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--muted);
     }
-    header h1 {
+    h1 {
       margin: 0;
       font-size: 1rem;
       letter-spacing: 0.08em;
       color: var(--neon);
     }
-    header .sub { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-    }
-    .user-chip img {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--neon);
-    }
+    .sub { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
     main { padding: 16px; }
-    .notice, .setup {
+    .notice {
       background: #0a0d12;
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -74,30 +68,10 @@
       line-height: 1.45;
       color: var(--muted);
     }
-    .setup strong, .notice strong { color: var(--accent); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    input, button, select {
-      font-family: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: #0a0d12;
-      color: var(--text);
-      padding: 10px 12px;
-    }
-    input { flex: 1; min-width: 180px; }
-    button { cursor: pointer; }
-    button.primary {
-      background: var(--neon);
-      color: #04140a;
-      border-color: var(--neon);
-      font-weight: 700;
-    }
-    button.ghost:hover { border-color: var(--accent); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .hidden { display: none !important; }
-    .player {
+    .notice strong { color: var(--accent); }
+    .now {
       display: grid;
-      grid-template-columns: 96px 1fr;
+      grid-template-columns: 120px 1fr;
       gap: 14px;
       background: #0a0d12;
       border: 1px solid var(--line);
@@ -106,500 +80,177 @@
       margin-bottom: 14px;
       align-items: center;
     }
+    @media (max-width: 640px) {
+      .now { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
     .art {
-      width: 96px;
-      height: 96px;
-      border-radius: 8px;
-      background: #182030;
-      object-fit: cover;
-      border: 1px solid var(--line);
-    }
-    .meta .title { font-size: 0.95rem; color: #fff; margin-bottom: 4px; }
-    .meta .artist { color: var(--muted); font-size: 0.8rem; margin-bottom: 10px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .controls input[type="range"] { width: 120px; }
-    .status { font-size: 0.75rem; color: var(--accent); margin-top: 8px; }
-    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-    .results {
-      display: grid;
-      gap: 8px;
-      max-height: 420px;
-      overflow: auto;
-    }
-    .track {
-      display: grid;
-      grid-template-columns: 48px 1fr auto;
-      gap: 10px;
-      align-items: center;
-      background: #0a0d12;
-      border: 1px solid var(--line);
+      width: 120px;
+      height: 120px;
       border-radius: 10px;
-      padding: 8px;
-    }
-    .track img {
-      width: 48px;
-      height: 48px;
-      border-radius: 6px;
       object-fit: cover;
+      border: 1px solid var(--line);
+      background: #182030;
     }
-    .track .name { font-size: 0.85rem; }
-    .track .by { font-size: 0.72rem; color: var(--muted); }
-    footer {
-      padding: 12px 16px 16px;
-      border-top: 1px solid var(--line);
-      font-size: 0.75rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+    .title { font-size: 1.05rem; color: #fff; margin-bottom: 6px; }
+    .artist { color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      font-size: 0.72rem;
+      margin-right: 6px;
+    }
+    .pill.off { border-color: var(--muted); color: var(--muted); }
+    .embed-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #000;
+      margin-bottom: 14px;
+    }
+    iframe { width: 100%; border: 0; display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    a.btn, button {
+      font-family: inherit;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #0a0d12;
+      color: var(--text);
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    a.btn.primary, button.primary {
+      background: var(--neon);
+      color: #04140a;
+      border-color: var(--neon);
+      font-weight: 700;
     }
     a { color: var(--accent); }
+    .status { font-size: 0.75rem; color: var(--accent); margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="shell">
     <header>
-      <div>
-        <h1>🎧 SPOTIFY ARCADE</h1>
-        <div class="sub">Login with your Spotify · play with your own profile</div>
-      </div>
-      <div class="user-chip" id="userChip">
-        <button class="primary" id="loginBtn" type="button">Login with Spotify</button>
-      </div>
+      <h1>📻 ARCADE RADIO</h1>
+      <div class="sub">DJ <span id="djName">csharmared</span> · listen here · synced from the DJ’s Spotify</div>
     </header>
 
     <main>
-      <div class="setup" id="setupBox">
-        <strong>Owner setup required (one-time)</strong><br />
-        1. Create an app at <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a><br />
-        2. Add Redirect URI: <code>https://csharmared.github.io/csharmared/spotify.html</code><br />
-        3. Paste Client ID below and save (stored in this browser until you put it in <code>spotify-config.js</code>).
-        <div class="row">
-          <input id="clientIdInput" placeholder="Spotify Client ID" autocomplete="off" />
-          <button class="primary" id="saveClientIdBtn" type="button">Save Client ID</button>
-        </div>
-      </div>
-
       <div class="notice">
-        <strong>How it works:</strong> every visitor signs in with <em>their own</em> Spotify account.
-        In-browser playback needs <strong>Spotify Premium</strong>. Free accounts can still search and open tracks in Spotify.
-        For public use beyond ~25 testers, switch the Spotify app to Extended Quota Mode.
+        <strong>No visitor login.</strong>
+        This booth follows the DJ’s Spotify profile. Play on your phone in Spotify and this page updates.
+        Visitors hear the same track through Spotify’s official embed (press play below).
+        True one-stream “broadcast” of Premium audio isn’t allowed by Spotify — embed + Now Playing is the supported radio pattern.
       </div>
 
-      <section id="appSection" class="hidden">
-        <div class="player">
-          <img class="art" id="cover" alt="cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect fill='%23182030' width='96' height='96'/%3E%3Ctext x='48' y='52' text-anchor='middle' fill='%238b9bb4' font-size='10' font-family='monospace'%3Eready%3C/text%3E%3C/svg%3E" />
-          <div class="meta">
-            <div class="title" id="trackTitle">Nothing playing</div>
-            <div class="artist" id="trackArtist">Search a track to start</div>
-            <div class="controls">
-              <button id="prevBtn" type="button" disabled>⏮</button>
-              <button class="primary" id="playBtn" type="button" disabled>▶</button>
-              <button id="nextBtn" type="button" disabled>⏭</button>
-              <label>Vol <input id="vol" type="range" min="0" max="1" step="0.01" value="0.5" /></label>
-            </div>
-            <div class="status" id="status">Connect Spotify to continue</div>
+      <section class="now">
+        <img class="art" id="cover" alt="cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect fill='%23182030' width='120' height='120'/%3E%3Ctext x='60' y='64' text-anchor='middle' fill='%238b9bb4' font-size='11' font-family='monospace'%3Eradio%3C/text%3E%3C/svg%3E" />
+        <div>
+          <div id="livePill" class="pill off">OFF AIR</div>
+          <div class="title" id="trackTitle">Nothing on air yet</div>
+          <div class="artist" id="trackArtist">DJ setup required</div>
+          <div class="actions">
+            <a class="btn primary" id="openSpotify" href="https://open.spotify.com/" target="_blank" rel="noopener">Open in Spotify</a>
+            <a class="btn" href="./spotify-owner.html">DJ booth (owner)</a>
           </div>
+          <div class="status" id="status">Loading now playing…</div>
         </div>
-
-        <div class="search-bar">
-          <input id="q" placeholder="Search songs, artists, albums..." />
-          <button class="primary" id="searchBtn" type="button">Search</button>
-        </div>
-        <div class="results" id="results"></div>
       </section>
+
+      <div class="embed-wrap">
+        <iframe
+          id="embed"
+          title="Spotify embed"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          height="352"
+          src="https://open.spotify.com/embed/playlist/37i9dQZF1DX4Wsb4d7NKfP?utm_source=generator&theme=0"
+        ></iframe>
+      </div>
     </main>
 
     <footer>
       <span><a href="./index.html">← Arcade Hub</a></span>
-      <span>Personal profile app · not affiliated with Spotify, Inc.</span>
+      <span>Personal profile radio · not affiliated with Spotify, Inc.</span>
     </footer>
   </div>
 
-  <script src="https://sdk.scdn.co/spotify-player.js"></script>
   <script>
     (() => {
-      const REDIRECT_URI = `${location.origin}${location.pathname}`;
-      const SCOPES = [
-        "streaming",
-        "user-read-email",
-        "user-read-private",
-        "user-read-playback-state",
-        "user-modify-playback-state",
-        "user-read-currently-playing",
-      ].join(" ");
-      const TOKEN_KEY = "spotify_arcade_tokens";
-      const CLIENT_KEY = "spotify_arcade_client_id";
-      const VERIFIER_KEY = "spotify_arcade_verifier";
-      const STATE_KEY = "spotify_arcade_state";
+      const dj = window.SPOTIFY_DJ_NAME || "csharmared";
+      const playlistId = (window.SPOTIFY_RADIO_PLAYLIST_ID || "").trim();
+      const fallbackEmbed = playlistId
+        ? `https://open.spotify.com/embed/playlist/${playlistId}?utm_source=generator&theme=0`
+        : "https://open.spotify.com/embed/playlist/37i9dQZF1DX4Wsb4d7NKfP?utm_source=generator&theme=0";
 
       const els = {
-        setupBox: document.getElementById("setupBox"),
-        clientIdInput: document.getElementById("clientIdInput"),
-        saveClientIdBtn: document.getElementById("saveClientIdBtn"),
-        loginBtn: document.getElementById("loginBtn"),
-        userChip: document.getElementById("userChip"),
-        appSection: document.getElementById("appSection"),
+        djName: document.getElementById("djName"),
         cover: document.getElementById("cover"),
+        livePill: document.getElementById("livePill"),
         trackTitle: document.getElementById("trackTitle"),
         trackArtist: document.getElementById("trackArtist"),
-        prevBtn: document.getElementById("prevBtn"),
-        playBtn: document.getElementById("playBtn"),
-        nextBtn: document.getElementById("nextBtn"),
-        vol: document.getElementById("vol"),
+        openSpotify: document.getElementById("openSpotify"),
         status: document.getElementById("status"),
-        q: document.getElementById("q"),
-        searchBtn: document.getElementById("searchBtn"),
-        results: document.getElementById("results"),
+        embed: document.getElementById("embed"),
       };
 
-      let player = null;
-      let deviceId = null;
-      let paused = true;
-      let sdkReady = false;
-      let profile = null;
+      els.djName.textContent = dj;
+      let lastTrackId = null;
 
-      function getClientId() {
-        return (window.SPOTIFY_CLIENT_ID || localStorage.getItem(CLIENT_KEY) || "").trim();
+      function setEmbed(url) {
+        if (els.embed.src !== url) els.embed.src = url;
       }
 
-      function syncSetupVisibility() {
-        const id = getClientId();
-        els.setupBox.classList.toggle("hidden", Boolean(id));
-        if (id) els.clientIdInput.value = id;
-      }
-
-      function randomString(length = 64) {
-        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-        const values = crypto.getRandomValues(new Uint8Array(length));
-        return Array.from(values, (v) => chars[v % chars.length]).join("");
-      }
-
-      async function sha256(plain) {
-        const data = new TextEncoder().encode(plain);
-        return crypto.subtle.digest("SHA-256", data);
-      }
-
-      function base64url(buffer) {
-        const bytes = new Uint8Array(buffer);
-        let str = "";
-        bytes.forEach((b) => (str += String.fromCharCode(b)));
-        return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      }
-
-      function loadTokens() {
-        try {
-          return JSON.parse(localStorage.getItem(TOKEN_KEY) || "null");
-        } catch {
-          return null;
-        }
-      }
-
-      function saveTokens(tokens) {
-        const packed = {
-          access_token: tokens.access_token,
-          refresh_token: tokens.refresh_token || loadTokens()?.refresh_token || "",
-          expires_at: Date.now() + (tokens.expires_in || 3600) * 1000 - 30000,
-        };
-        localStorage.setItem(TOKEN_KEY, JSON.stringify(packed));
-        return packed;
-      }
-
-      function clearSession() {
-        localStorage.removeItem(TOKEN_KEY);
-        profile = null;
-        if (player) {
-          try { player.disconnect(); } catch (_) {}
-        }
-        player = null;
-        deviceId = null;
-        location.href = REDIRECT_URI;
-      }
-
-      async function getValidToken() {
-        let tokens = loadTokens();
-        if (!tokens?.access_token) return null;
-        if (Date.now() < tokens.expires_at) return tokens.access_token;
-
-        if (!tokens.refresh_token) return null;
-        const body = new URLSearchParams({
-          client_id: getClientId(),
-          grant_type: "refresh_token",
-          refresh_token: tokens.refresh_token,
-        });
-        const res = await fetch("https://accounts.spotify.com/api/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body,
-        });
-        if (!res.ok) {
-          localStorage.removeItem(TOKEN_KEY);
-          return null;
-        }
-        const json = await res.json();
-        tokens = saveTokens(json);
-        return tokens.access_token;
-      }
-
-      async function api(path, options = {}) {
-        const token = await getValidToken();
-        if (!token) throw new Error("Not logged in");
-        const headers = {
-          Authorization: `Bearer ${token}`,
-          ...(options.headers || {}),
-        };
-        if (options.body) headers["Content-Type"] = "application/json";
-        const res = await fetch(`https://api.spotify.com/v1${path}`, {
-          ...options,
-          headers,
-        });
-        if (res.status === 204) return null;
-        const text = await res.text();
-        const data = text ? JSON.parse(text) : null;
-        if (!res.ok) {
-          const msg = data?.error?.message || res.statusText;
-          throw new Error(msg);
-        }
-        return data;
-      }
-
-      async function login() {
-        const clientId = getClientId();
-        if (!clientId) {
-          alert("Add a Spotify Client ID first (setup box above).");
+      function render(data) {
+        const track = data?.track;
+        if (!track?.id) {
+          els.livePill.textContent = "OFF AIR";
+          els.livePill.classList.add("off");
+          els.trackTitle.textContent = "Nothing on air yet";
+          els.trackArtist.textContent = data?.message || "Play something on the DJ Spotify app";
+          els.status.textContent = data?.fetched_at
+            ? `Last check: ${new Date(data.fetched_at).toLocaleString()}`
+            : "Waiting for now-playing feed";
+          setEmbed(fallbackEmbed);
+          els.openSpotify.href = playlistId
+            ? `https://open.spotify.com/playlist/${playlistId}`
+            : "https://open.spotify.com/";
           return;
         }
-        const verifier = randomString(64);
-        const state = randomString(16);
-        localStorage.setItem(VERIFIER_KEY, verifier);
-        localStorage.setItem(STATE_KEY, state);
-        const challenge = base64url(await sha256(verifier));
-        const params = new URLSearchParams({
-          client_id: clientId,
-          response_type: "code",
-          redirect_uri: REDIRECT_URI,
-          scope: SCOPES,
-          code_challenge_method: "S256",
-          code_challenge: challenge,
-          state,
-        });
-        location.href = `https://accounts.spotify.com/authorize?${params}`;
-      }
 
-      async function exchangeCode(code) {
-        const verifier = localStorage.getItem(VERIFIER_KEY);
-        const body = new URLSearchParams({
-          client_id: getClientId(),
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: REDIRECT_URI,
-          code_verifier: verifier,
-        });
-        const res = await fetch("https://accounts.spotify.com/api/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body,
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error_description || "Token exchange failed");
-        saveTokens(json);
-        localStorage.removeItem(VERIFIER_KEY);
-        localStorage.removeItem(STATE_KEY);
-        history.replaceState({}, "", REDIRECT_URI);
-      }
+        const artists = (track.artists || []).join(", ");
+        els.livePill.textContent = data.is_playing ? "ON AIR" : "PAUSED";
+        els.livePill.classList.toggle("off", !data.is_playing);
+        els.trackTitle.textContent = track.name;
+        els.trackArtist.textContent = artists;
+        if (track.image) els.cover.src = track.image;
+        els.openSpotify.href = track.external_url || `https://open.spotify.com/track/${track.id}`;
+        els.status.textContent = `Synced from DJ Spotify · updated ${new Date(data.fetched_at).toLocaleTimeString()}`;
 
-      function setStatus(msg) {
-        els.status.textContent = msg;
-      }
-
-      function renderUser() {
-        if (!profile) return;
-        els.userChip.innerHTML = `
-          ${profile.images?.[0]?.url ? `<img src="${profile.images[0].url}" alt="" />` : ""}
-          <span>${profile.display_name || profile.id}</span>
-          <button class="ghost" id="logoutBtn" type="button">Logout</button>
-        `;
-        document.getElementById("logoutBtn").onclick = clearSession;
-      }
-
-      function updateNowPlaying(state) {
-        if (!state?.track_window?.current_track) return;
-        const t = state.track_window.current_track;
-        els.trackTitle.textContent = t.name;
-        els.trackArtist.textContent = t.artists.map((a) => a.name).join(", ");
-        if (t.album?.images?.[0]?.url) els.cover.src = t.album.images[0].url;
-        paused = state.paused;
-        els.playBtn.textContent = paused ? "▶" : "❚❚";
-      }
-
-      function initPlayer(token) {
-        return new Promise((resolve) => {
-          const start = () => {
-            player = new Spotify.Player({
-              name: "csharmared Arcade Player",
-              getOAuthToken: async (cb) => {
-                const fresh = await getValidToken();
-                cb(fresh || token);
-              },
-              volume: Number(els.vol.value),
-            });
-
-            player.addListener("ready", ({ device_id }) => {
-              deviceId = device_id;
-              setStatus(`Web player ready · device ${device_id.slice(0, 8)}…`);
-              els.playBtn.disabled = false;
-              els.prevBtn.disabled = false;
-              els.nextBtn.disabled = false;
-              resolve();
-            });
-            player.addListener("not_ready", () => setStatus("Player offline"));
-            player.addListener("player_state_changed", updateNowPlaying);
-            player.addListener("initialization_error", ({ message }) => setStatus(message));
-            player.addListener("authentication_error", ({ message }) => setStatus(`Auth error: ${message}`));
-            player.addListener("account_error", ({ message }) => {
-              setStatus(`${message} · Premium needed for in-browser play. Use Open in Spotify.`);
-            });
-            player.connect();
-          };
-
-          if (sdkReady || window.Spotify) start();
-          else {
-            window.onSpotifyWebPlaybackSDKReady = () => {
-              sdkReady = true;
-              start();
-            };
-          }
-        });
-      }
-
-      async function playUri(uri) {
-        if (!deviceId) {
-          window.open(`https://open.spotify.com/track/${uri.split(":").pop()}`, "_blank");
-          return;
+        if (track.id !== lastTrackId) {
+          lastTrackId = track.id;
+          setEmbed(`https://open.spotify.com/embed/track/${track.id}?utm_source=generator&theme=0`);
         }
+      }
+
+      async function refresh() {
         try {
-          await api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
-            method: "PUT",
-            body: JSON.stringify({ uris: [uri] }),
-          });
-          setStatus("Playing on Arcade Web Player");
+          const res = await fetch(`./now-playing.json?ts=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`Feed HTTP ${res.status}`);
+          render(await res.json());
         } catch (err) {
-          setStatus(`${err.message} · opening in Spotify`);
-          window.open(`https://open.spotify.com/track/${uri.split(":").pop()}`, "_blank");
+          els.status.textContent = `Feed error: ${err.message}`;
+          setEmbed(fallbackEmbed);
         }
       }
 
-      function renderResults(items) {
-        if (!items?.length) {
-          els.results.innerHTML = `<div class="notice">No results</div>`;
-          return;
-        }
-        els.results.innerHTML = items
-          .map((t) => {
-            const img = t.album?.images?.[2]?.url || t.album?.images?.[0]?.url || "";
-            const artists = t.artists.map((a) => a.name).join(", ");
-            return `<div class="track">
-              <img src="${img}" alt="" />
-              <div>
-                <div class="name">${t.name}</div>
-                <div class="by">${artists}</div>
-              </div>
-              <div class="row">
-                <button data-uri="${t.uri}" data-action="play" class="primary" type="button">Play</button>
-                <a href="${t.external_urls.spotify}" target="_blank" rel="noopener">Open</a>
-              </div>
-            </div>`;
-          })
-          .join("");
-      }
-
-      async function search() {
-        const q = els.q.value.trim();
-        if (!q) return;
-        setStatus("Searching…");
-        try {
-          const params = new URLSearchParams({
-            q,
-            type: "track",
-            limit: "10", // Spotify Dev Mode max is 10 (Feb 2026)
-            market: "from_token",
-          });
-          const data = await api(`/search?${params}`);
-          renderResults(data.tracks?.items || []);
-          setStatus(`Found ${data.tracks?.items?.length || 0} tracks`);
-        } catch (err) {
-          setStatus(err.message);
-        }
-      }
-
-      async function boot() {
-        syncSetupVisibility();
-        window.onSpotifyWebPlaybackSDKReady = () => { sdkReady = true; };
-
-        els.saveClientIdBtn.onclick = () => {
-          const id = els.clientIdInput.value.trim();
-          if (!id) return alert("Client ID required");
-          localStorage.setItem(CLIENT_KEY, id);
-          syncSetupVisibility();
-          alert("Client ID saved in this browser. For all visitors, put it in spotify-config.js and push.");
-        };
-        els.loginBtn.onclick = login;
-        els.searchBtn.onclick = search;
-        els.q.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") search();
-        });
-        els.results.addEventListener("click", (e) => {
-          const btn = e.target.closest("button[data-action='play']");
-          if (btn) playUri(btn.dataset.uri);
-        });
-        els.playBtn.onclick = async () => {
-          if (!player) return;
-          await player.togglePlay();
-        };
-        els.prevBtn.onclick = async () => player && player.previousTrack();
-        els.nextBtn.onclick = async () => player && player.nextTrack();
-        els.vol.oninput = () => player && player.setVolume(Number(els.vol.value));
-
-        const params = new URLSearchParams(location.search);
-        if (params.get("error")) {
-          setStatus(`Login error: ${params.get("error")}`);
-          history.replaceState({}, "", REDIRECT_URI);
-        }
-        if (params.get("code")) {
-          const expected = localStorage.getItem(STATE_KEY);
-          if (params.get("state") !== expected) {
-            setStatus("State mismatch — try login again");
-            return;
-          }
-          try {
-            await exchangeCode(params.get("code"));
-          } catch (err) {
-            setStatus(err.message);
-            return;
-          }
-        }
-
-        const token = await getValidToken();
-        if (!token) {
-          els.appSection.classList.remove("hidden");
-          setStatus("Login with your Spotify account to play");
-          return;
-        }
-
-        try {
-          profile = await api("/me");
-          renderUser();
-          els.appSection.classList.remove("hidden");
-          setStatus("Loading web player…");
-          await initPlayer(token);
-        } catch (err) {
-          els.appSection.classList.remove("hidden");
-          setStatus(err.message);
-        }
-      }
-
-      boot();
+      refresh();
+      setInterval(refresh, 20000);
     })();
   </script>
 </body>
