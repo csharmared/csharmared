@@ -1,16 +1,16 @@
 {
   "is_playing": true,
-  "progress_ms": 91344,
-  "fetched_at": "2026-12-22T14:22:02Z",
+  "progress_ms": 173781,
+  "fetched_at": "2026-12-22T14:26:57Z",
   "track": {
-    "id": "4sRcdrQrFilYpMIybCwgKU",
-    "name": "Yeh Jism",
+    "id": "1sbW5E7w8tnqpYk0Frx8QG",
+    "name": "Maahi Ve",
     "artists": [
-      "Ali Azmat"
+      "A.R. Rahman"
     ],
-    "image": "https://i.scdn.co/image/ab67616d0000b273f1a179a1c209d1d68523097d",
-    "external_url": "https://open.spotify.com/track/4sRcdrQrFilYpMIybCwgKU",
-    "uri": "spotify:track:4sRcdrQrFilYpMIybCwgKU"
+    "image": "https://i.scdn.co/image/ab67616d0000b2731f4e9ecaf6913e207810093f",
+    "external_url": "https://open.spotify.com/track/1sbW5E7w8tnqpYk0Frx8QG",
+    "uri": "spotify:track:1sbW5E7w8tnqpYk0Frx8QG"
   },
   "message": null
 }
