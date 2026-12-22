@@ -345,13 +345,14 @@
       async function api(path, options = {}) {
         const token = await getValidToken();
         if (!token) throw new Error("Not logged in");
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          ...(options.headers || {}),
+        };
+        if (options.body) headers["Content-Type"] = "application/json";
         const res = await fetch(`https://api.spotify.com/v1${path}`, {
           ...options,
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            ...(options.headers || {}),
-          },
+          headers,
         });
         if (res.status === 204) return null;
         const text = await res.text();
@@ -518,7 +519,13 @@
         if (!q) return;
         setStatus("Searching…");
         try {
-          const data = await api(`/search?type=track&limit=15&q=${encodeURIComponent(q)}`);
+          const params = new URLSearchParams({
+            q,
+            type: "track",
+            limit: "10", // Spotify Dev Mode max is 10 (Feb 2026)
+            market: "from_token",
+          });
+          const data = await api(`/search?${params}`);
           renderResults(data.tracks?.items || []);
           setStatus(`Found ${data.tracks?.items?.length || 0} tracks`);
         } catch (err) {
