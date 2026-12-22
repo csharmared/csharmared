@@ -1,7 +1,16 @@
 {
-  "is_playing": false,
-  "progress_ms": 0,
-  "fetched_at": "2026-12-22T14:15:07Z",
-  "track": null,
-  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
+  "is_playing": true,
+  "progress_ms": 38622,
+  "fetched_at": "2026-12-22T14:21:09Z",
+  "track": {
+    "id": "4sRcdrQrFilYpMIybCwgKU",
+    "name": "Yeh Jism",
+    "artists": [
+      "Ali Azmat"
+    ],
+    "image": "https://i.scdn.co/image/ab67616d0000b273f1a179a1c209d1d68523097d",
+    "external_url": "https://open.spotify.com/track/4sRcdrQrFilYpMIybCwgKU",
+    "uri": "spotify:track:4sRcdrQrFilYpMIybCwgKU"
+  },
+  "message": null
 }
