@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dino Run · csharmared Arcade</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --neon: #39ff14;
+      --accent: #00e5ff;
+      --danger: #ff2d55;
+      --text: #e6f0ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 20%, #1a2740 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, #14261a 0%, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: "JetBrains Mono", "Courier New", monospace;
+    }
+    .cabinet {
+      width: min(720px, 94vw);
+      background: var(--panel);
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 0 4px #0b0f14, 0 0 24px rgba(57, 255, 20, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      color: var(--neon);
+      text-align: center;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+    canvas {
+      width: 100%;
+      background: #0a0d12;
+      border: 1px solid #243044;
+      border-radius: 8px;
+      image-rendering: pixelated;
+      display: block;
+      cursor: pointer;
+    }
+    .help {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="cabinet">
+    <h1>🦕 DINO RUN</h1>
+    <div class="hud">
+      <span id="score">SCORE 0</span>
+      <span id="hi">HI 0</span>
+      <span id="state">TAP / SPACE</span>
+    </div>
+    <canvas id="game" width="700" height="220"></canvas>
+    <p class="help">Jump: Space / Click / Tap · Avoid the spikes · <a href="./index.html">Arcade Hub</a></p>
+  </div>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const hiEl = document.getElementById("hi");
+    const stateEl = document.getElementById("state");
+
+    const GROUND = 180;
+    let hi = Number(localStorage.getItem("dino-hi") || 0);
+    hiEl.textContent = `HI ${hi}`;
+
+    const dino = { x: 60, y: GROUND, vy: 0, w: 36, h: 36, onGround: true };
+    let obstacles = [];
+    let frame = 0;
+    let score = 0;
+    let speed = 6;
+    let running = false;
+    let dead = false;
+
+    function reset() {
+      obstacles = [];
+      frame = 0;
+      score = 0;
+      speed = 6;
+      dino.y = GROUND;
+      dino.vy = 0;
+      dino.onGround = true;
+      dead = false;
+      running = true;
+      stateEl.textContent = "RUNNING";
+    }
+
+    function jump() {
+      if (!running && !dead) reset();
+      if (dead) { reset(); return; }
+      if (dino.onGround) {
+        dino.vy = -11.5;
+        dino.onGround = false;
+      }
+    }
+
+    function spawn() {
+      const h = 24 + Math.floor(Math.random() * 28);
+      obstacles.push({ x: canvas.width + 10, y: GROUND + 36 - h, w: 18, h });
+    }
+
+    function update() {
+      if (!running) return;
+      frame++;
+      score = Math.floor(frame / 5);
+      speed = 6 + Math.min(6, score / 120);
+      scoreEl.textContent = `SCORE ${score}`;
+
+      dino.vy += 0.65;
+      dino.y += dino.vy;
+      if (dino.y >= GROUND) {
+        dino.y = GROUND;
+        dino.vy = 0;
+        dino.onGround = true;
+      }
+
+      if (frame % Math.max(45, 90 - Math.floor(score / 20)) === 0) spawn();
+
+      obstacles.forEach((o) => (o.x -= speed));
+      obstacles = obstacles.filter((o) => o.x + o.w > -10);
+
+      for (const o of obstacles) {
+        if (
+          dino.x < o.x + o.w &&
+          dino.x + dino.w > o.x &&
+          dino.y < o.y + o.h &&
+          dino.y + dino.h > o.y
+        ) {
+          running = false;
+          dead = true;
+          stateEl.textContent = "GAME OVER · RETRY";
+          if (score > hi) {
+            hi = score;
+            localStorage.setItem("dino-hi", String(hi));
+            hiEl.textContent = `HI ${hi}`;
+          }
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0a0d12";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#1e2a3a";
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND + 36);
+      ctx.lineTo(canvas.width, GROUND + 36);
+      ctx.stroke();
+
+      // dino
+      ctx.fillStyle = dead ? "#ff2d55" : "#39ff14";
+      ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
+      ctx.fillStyle = "#0b0f14";
+      ctx.fillRect(dino.x + 22, dino.y + 8, 6, 6);
+
+      // obstacles
+      ctx.fillStyle = "#00e5ff";
+      obstacles.forEach((o) => {
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.fillRect(o.x - 3, o.y, 6, 8);
+      });
+
+      if (!running && !dead) {
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#e6f0ff";
+        ctx.font = "16px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("PRESS SPACE TO START", canvas.width / 2, canvas.height / 2);
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        jump();
+      }
+    });
+    canvas.addEventListener("pointerdown", jump);
+    loop();
+  </script>
+</body>
+</html>

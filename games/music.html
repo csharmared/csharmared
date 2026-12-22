@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arcade BGM · csharmared Arcade</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --neon: #00e5ff;
+      --pink: #ff2d95;
+      --text: #e6f0ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 20% 80%, #123048 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, #3a1230 0%, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: "JetBrains Mono", "Courier New", monospace;
+    }
+    .cabinet {
+      width: min(720px, 94vw);
+      background: var(--panel);
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 0 4px #0b0f14, 0 0 24px rgba(0, 229, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 6px; color: var(--neon); letter-spacing: 0.08em; font-size: 1.1rem; }
+    .sub { opacity: 0.75; font-size: 0.8rem; margin-bottom: 16px; }
+    .eq {
+      height: 90px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 18px;
+    }
+    .bar {
+      width: 14px;
+      background: linear-gradient(180deg, var(--pink), var(--neon));
+      border-radius: 4px 4px 0 0;
+      height: 20%;
+      transition: height 0.08s linear;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    button, select {
+      background: #0a0d12;
+      color: var(--text);
+      border: 1px solid #2a3550;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button.primary { background: var(--neon); color: #061018; border-color: var(--neon); font-weight: 700; }
+    .tracks { display: grid; gap: 8px; text-align: left; }
+    .track {
+      background: #0a0d12;
+      border: 1px solid #2a3550;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .track.active { border-color: var(--pink); box-shadow: 0 0 12px rgba(255, 45, 149, 0.2); }
+    .help { margin-top: 12px; font-size: 0.8rem; opacity: 0.8; }
+    a { color: var(--neon); }
+  </style>
+</head>
+<body>
+  <div class="cabinet">
+    <h1>🎵 ARCADE BGM BOOT</h1>
+    <p class="sub">Chiptune booth — generated in-browser. No account needed.</p>
+    <div class="eq" id="eq"></div>
+    <div class="controls">
+      <button class="primary" id="play" type="button">▶ PLAY</button>
+      <button id="stop" type="button">⏹ STOP</button>
+      <label>
+        Theme
+        <select id="theme">
+          <option value="neon">Neon Night</option>
+          <option value="boss">Boss Fight</option>
+          <option value="lobby">Lobby Loop</option>
+        </select>
+      </label>
+    </div>
+    <div class="tracks">
+      <div class="track active" data-theme="neon"><span>Neon Night</span><span>120 BPM</span></div>
+      <div class="track" data-theme="boss"><span>Boss Fight</span><span>140 BPM</span></div>
+      <div class="track" data-theme="lobby"><span>Lobby Loop</span><span>100 BPM</span></div>
+    </div>
+    <p class="help"><a href="./index.html">Arcade Hub</a></p>
+  </div>
+  <script>
+    const eq = document.getElementById("eq");
+    for (let i = 0; i < 16; i++) {
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      eq.appendChild(bar);
+    }
+    const bars = [...eq.children];
+
+    let audioCtx;
+    let nodes = [];
+    let timer;
+    let playing = false;
+    let step = 0;
+
+    const patterns = {
+      neon:  { bpm: 120, root: 62, bass: [0, 0, 7, 5], lead: [0, 4, 7, 12, 7, 4, 0, -5] },
+      boss:  { bpm: 140, root: 50, bass: [0, 0, 3, 0], lead: [0, 3, 7, 10, 12, 10, 7, 3] },
+      lobby: { bpm: 100, root: 57, bass: [0, 5, 7, 5], lead: [0, 2, 4, 7, 4, 2, 0, 7] },
+    };
+
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function beep(freq, when, dur, type, gainValue) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(gainValue, when);
+      gain.gain.exponentialRampToValueAtTime(0.001, when + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(when);
+      osc.stop(when + dur + 0.02);
+      nodes.push(osc, gain);
+    }
+
+    function tick() {
+      const theme = document.getElementById("theme").value;
+      const p = patterns[theme];
+      const t = audioCtx.currentTime;
+      const beat = 60 / p.bpm;
+      const i = step % 8;
+      beep(midiToFreq(p.root + p.bass[i % 4]), t, beat * 0.45, "triangle", 0.08);
+      beep(midiToFreq(p.root + 12 + p.lead[i]), t, beat * 0.28, "square", 0.045);
+      if (i % 2 === 0) beep(180, t, 0.05, "square", 0.03);
+      step++;
+      bars.forEach((bar, idx) => {
+        const h = 18 + Math.random() * 70 + ((idx + step) % 5) * 4;
+        bar.style.height = `${h}%`;
+      });
+    }
+
+    function stop() {
+      playing = false;
+      clearInterval(timer);
+      nodes.forEach((n) => { try { n.disconnect(); } catch (_) {} });
+      nodes = [];
+      document.getElementById("play").textContent = "▶ PLAY";
+      bars.forEach((bar) => (bar.style.height = "20%"));
+    }
+
+    function play() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (playing) return;
+      playing = true;
+      document.getElementById("play").textContent = "❚❚ PLAYING";
+      const theme = document.getElementById("theme").value;
+      const beatMs = (60 / patterns[theme].bpm) * 1000;
+      tick();
+      timer = setInterval(tick, beatMs);
+    }
+
+    document.getElementById("play").onclick = play;
+    document.getElementById("stop").onclick = stop;
+    document.getElementById("theme").onchange = () => {
+      document.querySelectorAll(".track").forEach((el) => {
+        el.classList.toggle("active", el.dataset.theme === document.getElementById("theme").value);
+      });
+      if (playing) { stop(); play(); }
+    };
+    document.querySelectorAll(".track").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.getElementById("theme").value = el.dataset.theme;
+        document.getElementById("theme").dispatchEvent(new Event("change"));
+      });
+    });
+  </script>
+</body>
+</html>

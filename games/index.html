@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>csharmared Arcade Hub</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0b0f14;
+      color: #e6f0ff;
+      font-family: "JetBrains Mono", "Courier New", monospace;
+    }
+    .wrap { width: min(720px, 94vw); }
+    h1 { color: #39ff14; letter-spacing: 0.1em; text-align: center; }
+    p { text-align: center; opacity: 0.75; }
+    .grid { display: grid; gap: 12px; margin-top: 18px; }
+    a.card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 2px solid #243044;
+      border-radius: 10px;
+      padding: 16px;
+      background: #121821;
+    }
+    a.card:hover { border-color: #39ff14; }
+    a.card strong { color: #00e5ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🕹️ ARCADE HUB</h1>
+    <p>csharmared · insert coin · personal profile games</p>
+    <div class="grid">
+      <a class="card" href="./dino.html"><strong>🦕 Dino Run</strong><br />Jump the spikes. Beat your HI score.</a>
+      <a class="card" href="./clicker.html"><strong>🖱️ Packet Clicker</strong><br />Click packets. Buy routers. Scale out.</a>
+      <a class="card" href="./music.html"><strong>🎵 Arcade BGM</strong><br />Neon / Boss / Lobby chiptune booth.</a>
+    </div>
+  </div>
+</body>
+</html>
