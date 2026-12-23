@@ -1,17 +1,7 @@
 {
   "is_playing": false,
-  "progress_ms": 82002,
-  "fetched_at": "2026-12-23T14:13:59Z",
-  "track": {
-    "id": "3Ft9NAozKt7RwZUlH1m6sj",
-    "name": "Luka Chippi",
-    "artists": [
-      "Seedhe Maut",
-      "Bandzo3rd"
-    ],
-    "image": "https://i.scdn.co/image/ab67616d0000b273486e6745e64f8a48b9347650",
-    "external_url": "https://open.spotify.com/track/3Ft9NAozKt7RwZUlH1m6sj",
-    "uri": "spotify:track:3Ft9NAozKt7RwZUlH1m6sj"
-  },
-  "message": null
+  "progress_ms": 0,
+  "fetched_at": "2026-12-23T19:58:04Z",
+  "track": null,
+  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
 }
