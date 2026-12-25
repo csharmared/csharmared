@@ -1,16 +1,7 @@
 {
-  "is_playing": true,
-  "progress_ms": 244011,
-  "fetched_at": "2026-12-25T09:30:04Z",
-  "track": {
-    "id": "3wLX0HwfAZlhT9ss18LGLY",
-    "name": "Sajni",
-    "artists": [
-      "Jal"
-    ],
-    "image": "https://i.scdn.co/image/ab67616d0000b2738186930836c18974af3cdf4d",
-    "external_url": "https://open.spotify.com/track/3wLX0HwfAZlhT9ss18LGLY",
-    "uri": "spotify:track:3wLX0HwfAZlhT9ss18LGLY"
-  },
-  "message": null
+  "is_playing": false,
+  "progress_ms": 0,
+  "fetched_at": "2026-12-25T16:45:32Z",
+  "track": null,
+  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
 }
