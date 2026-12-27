@@ -1,7 +1,7 @@
 {
   "is_playing": false,
   "progress_ms": 0,
-  "fetched_at": "2026-12-27T07:52:24Z",
+  "fetched_at": "2026-12-27T14:52:44Z",
   "track": null,
-  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
+  "message": "Spotify API error 503: Turnstile Unavailable"
 }
