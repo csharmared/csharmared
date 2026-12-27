@@ -1,16 +1,7 @@
 {
   "is_playing": false,
-  "progress_ms": 437017,
-  "fetched_at": "2026-12-27T19:14:26Z",
-  "track": {
-    "id": "09TDxIiBwawpgUqLobV2LX",
-    "name": "Shree Vishnu Chalisa",
-    "artists": [
-      "Anuradha Paudwal"
-    ],
-    "image": "https://i.scdn.co/image/ab67616d0000b2736dcd1bd31170de82d9c3f8d8",
-    "external_url": "https://open.spotify.com/track/09TDxIiBwawpgUqLobV2LX",
-    "uri": "spotify:track:09TDxIiBwawpgUqLobV2LX"
-  },
-  "message": null
+  "progress_ms": 0,
+  "fetched_at": "2026-12-27T22:52:54Z",
+  "track": null,
+  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
 }
