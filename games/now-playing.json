@@ -1,7 +1,16 @@
 {
-  "is_playing": false,
-  "progress_ms": 0,
-  "fetched_at": "2026-12-30T03:59:07Z",
-  "track": null,
-  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
+  "is_playing": true,
+  "progress_ms": 10368,
+  "fetched_at": "2026-12-30T11:35:56Z",
+  "track": {
+    "id": "22frnVHxuszWtBwq3qIY9e",
+    "name": "Shiv Vandana",
+    "artists": [
+      "Anuradha Paudwal"
+    ],
+    "image": "https://i.scdn.co/image/ab67616d0000b27339d4134507cb2be45da3193d",
+    "external_url": "https://open.spotify.com/track/22frnVHxuszWtBwq3qIY9e",
+    "uri": "spotify:track:22frnVHxuszWtBwq3qIY9e"
+  },
+  "message": null
 }
