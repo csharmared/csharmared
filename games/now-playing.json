@@ -1,19 +1,7 @@
 {
-  "is_playing": true,
-  "progress_ms": 46397,
-  "fetched_at": "2026-12-31T13:42:27Z",
-  "track": {
-    "id": "1M1ljORLqwYogS2nk0oymW",
-    "name": "Yaad",
-    "artists": [
-      "Pritam",
-      "Papon",
-      "Momin Khan Momin",
-      "Sandeep Shrivastava"
-    ],
-    "image": "https://i.scdn.co/image/ab67616d0000b273c143807ae8bcde3ca124abbd",
-    "external_url": "https://open.spotify.com/track/1M1ljORLqwYogS2nk0oymW",
-    "uri": "spotify:track:1M1ljORLqwYogS2nk0oymW"
-  },
-  "message": null
+  "is_playing": false,
+  "progress_ms": 0,
+  "fetched_at": "2026-12-31T20:42:09Z",
+  "track": null,
+  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
 }
