@@ -1,7 +1,18 @@
 {
-  "is_playing": false,
-  "progress_ms": 0,
-  "fetched_at": "2027-01-02T02:52:37Z",
-  "track": null,
-  "message": "DJ is idle \u2014 nothing currently playing on Spotify."
+  "is_playing": true,
+  "progress_ms": 159683,
+  "fetched_at": "2027-01-02T09:40:48Z",
+  "track": {
+    "id": "4wqyrrwu6HCZWqdbOx53JX",
+    "name": "Humnava (From \"Hamari Adhuri Kahani\")",
+    "artists": [
+      "Mithoon",
+      "Papon",
+      "Sayeed Quadri"
+    ],
+    "image": "https://i.scdn.co/image/ab67616d0000b273b59576eec55c4dc73397c0f2",
+    "external_url": "https://open.spotify.com/track/4wqyrrwu6HCZWqdbOx53JX",
+    "uri": "spotify:track:4wqyrrwu6HCZWqdbOx53JX"
+  },
+  "message": null
 }
