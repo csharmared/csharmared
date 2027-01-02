@@ -1,18 +1,16 @@
 {
-  "is_playing": true,
-  "progress_ms": 159683,
-  "fetched_at": "2027-01-02T09:40:48Z",
+  "is_playing": false,
+  "progress_ms": 145217,
+  "fetched_at": "2027-01-02T16:35:42Z",
   "track": {
-    "id": "4wqyrrwu6HCZWqdbOx53JX",
-    "name": "Humnava (From \"Hamari Adhuri Kahani\")",
+    "id": "1a3yVCPZm2Z4PzMJPDzhuN",
+    "name": "Teri Kami",
     "artists": [
-      "Mithoon",
-      "Papon",
-      "Sayeed Quadri"
+      "Akhil"
     ],
-    "image": "https://i.scdn.co/image/ab67616d0000b273b59576eec55c4dc73397c0f2",
-    "external_url": "https://open.spotify.com/track/4wqyrrwu6HCZWqdbOx53JX",
-    "uri": "spotify:track:4wqyrrwu6HCZWqdbOx53JX"
+    "image": "https://i.scdn.co/image/ab67616d0000b273121d56042758de8c3f210e65",
+    "external_url": "https://open.spotify.com/track/1a3yVCPZm2Z4PzMJPDzhuN",
+    "uri": "spotify:track:1a3yVCPZm2Z4PzMJPDzhuN"
   },
   "message": null
 }
